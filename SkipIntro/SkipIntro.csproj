@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SkipIntro</AssemblyName>
+    <RootNamespace>SkipIntro</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- Set your Valheim install path here -->
+  <PropertyGroup>
+    <ValheimPath>C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimPath>
+    <BepInExPath>$(ValheimPath)\BepInEx</BepInExPath>
+    <ManagedPath>$(ValheimPath)\valheim_Data\Managed</ManagedPath>
+  </PropertyGroup>
+
+  <!-- BepInEx reference (no Jotunn needed for a preloader patcher) -->
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.*" />
+  </ItemGroup>
+
+  <!-- Mono.Cecil from BepInEx core (required for patcher interface) -->
+  <ItemGroup>
+    <Reference Include="Mono.Cecil">
+      <HintPath>$(BepInExPath)\core\Mono.Cecil.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Unity References -->
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedPath)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedPath)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Copy to patchers folder on build (NOT plugins) -->
+  <Target Name="CopyToPatchers" AfterTargets="Build" Condition="Exists('$(BepInExPath)')">
+    <MakeDir Directories="$(BepInExPath)\patchers\SkipIntro" />
+    <Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(BepInExPath)\patchers\SkipIntro" />
+  </Target>
+
+</Project>
